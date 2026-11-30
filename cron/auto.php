@@ -22,6 +22,8 @@ if (($st['teta_ver'] ?? 1) < 2) { unset($st['drug']['teta'], $st['try']['drug:te
 
 // po oprave cteni Planea se zkusi hned
 if (($st['planeo_ver'] ?? 1) < 2) { unset($st['elek']['planeo'], $st['try']['elek:planeo']); $st['planeo_ver'] = 2; }
+// po doplneni stranky Black Friday se Planeo stahne hned
+if (($st['planeo_ver'] ?? 1) < 3) { unset($st['elek']['planeo'], $st['try']['elek:planeo']); $st['planeo_ver'] = 3; }
 
 // retezec, ktery se nedavno zkousel a nedobehl (napr. ho server ukoncil), se na 6 h preskoci, aby neblokoval ostatni
 $can = fn(string $k) => $now - ($st['try'][$k] ?? 0) > 6 * 3600;

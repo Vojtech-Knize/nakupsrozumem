@@ -2,7 +2,7 @@
 /**
  * Nákup s rozumem - akce elektra (Datart, Planeo) do data_elektro.json.
  * Datart: kampaňové stránky Black Friday (black-friday-01, -02, ...); jen nové zboží s původní cenou, bazar/zánovní se vynechává.
- * Planeo: kampaňové stránky (teď Black Off); cena je "s kuponem", proto je v textu uveden kód.
+ * Planeo: kampaňové stránky (Black Off, Black Friday); cena je "s kuponem", proto je v textu uveden kód.
  * Čteme jen veřejné stránky povolené v robots.txt, bez filtrů a vyhledávání, s identifikovatelným User-Agentem.
  * Volání: cron/fetch_elektro.php?key=...&only=datart|planeo  (bez only oba); &maxp=2 = zkouška (nic se neuloží)
  */
@@ -13,14 +13,16 @@ define('ELEK_CAT_TO', isset($_GET['c2']) ? min(60, (int) $_GET['c2']) : 60);
 define('ELEK_MAXP', isset($_GET['maxp']) ? max(1, (int) $_GET['maxp']) : 9999);
 const MIN_ITEMS_ELEK = ['datart' => 40, 'planeo' => 20];
 const DATART_BASE = 'https://www.datart.cz/black-friday-%02d';   // kampaň Black Friday po kategoriích; po skončení se doplní další kampaň
-const PLANEO_PAGES = ['https://www.planeo.cz/black-off'];   // kampaňové stránky; po skončení akce se doplní nová
+const PLANEO_PAGES = ['https://www.planeo.cz/black-off', 'https://www.planeo.cz/black-friday'];   // kampaňové stránky; po skončení akce se doplní nová
 const ELEK_USED_RE = '/zanovn|zánovn|rozbalen|bazar|použit|pouzit/iu';
 
 function elek_validity(?string $html): array {
     $from = date('Y-m-d'); $to = date('Y-m-d', strtotime('+3 days'));
     if ($html !== null) {
         $t = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');   // "Akce platí od 1. 11. do 30. 11. 2026." (v HTML jako &iacute;)
-        if (preg_match('/Akce\s+plat[ií]\s+od\s+[\d.\s\x{a0}]+do\s+(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/u', $t, $m)) {
+        if (preg_match('/Akce\s+plat[ií]\s+od\s+[\d.\s\x{a0}]+do\s+(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/u', $t, $m)
+            // Black Friday u Planea: "Slevy až 50 % na vybrané produkty do 30. 11. 2026"
+            || preg_match('/Slevy\s+a[zž][^.]{0,120}?\bdo\s+(\d{1,2})\.[\s\x{a0}]*(\d{1,2})\.[\s\x{a0}]*(\d{4})/u', $t, $m)) {
             $d = sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]);
             if ($d >= $from) $to = $d;
         }
@@ -137,7 +139,7 @@ function fetch_planeo(): array {
         // pocet stran podle celkoveho poctu produktu: za posledni stranou web vraci 404
         $total = preg_match('~data-gtm-page-products="(\d+)"~', $first, $m) ? (int) $m[1] : 0;
         if (!$total) throw new RuntimeException('chybi celkovy pocet produktu');
-        $pages = min((int) ceil($total / $per), 100, ELEK_MAXP);
+        $pages = min((int) ceil($total / $per), 160, ELEK_MAXP);
         for ($pg = 1; $pg < $pages; $pg += 4) {
             $urls = [];
             for ($i = $pg; $i < min($pg + 4, $pages); $i++) $urls[$i] = $url($i);
