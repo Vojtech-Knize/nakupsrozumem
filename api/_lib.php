@@ -136,7 +136,6 @@ function nsr_status(): array {
         'data.json' => ['kaufland' => ['Kaufland', 500], 'penny' => ['Penny', 250], 'lidl' => ['Lidl', 100], 'billa' => ['Billa', 1500], 'globus' => ['Globus', 400],
                         'albert' => ['Albert', 400], 'norma' => ['Norma', 60], 'coop' => ['Coop', 20], 'terno' => ['Terno', 15]],
         'data_drug.json' => ['rossmann' => ['Rossmann', 2000], 'teta' => ['Teta', 1500]],
-        'data_elektro.json' => ['datart' => ['Datart', 5000], 'planeo' => ['Planeo', 900]],
     ];
     $now = time(); $today = date('Y-m-d', $now);
     $bad = []; $lines = [];

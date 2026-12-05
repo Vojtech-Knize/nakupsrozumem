@@ -32,9 +32,9 @@ if ($a === 'save' && $method === 'POST') {
     $in = body_json(20000);
     $favs = []; $seen = [];
     foreach ((array)($in['favs'] ?? []) as $f) {
-        if (!is_array($f)) continue;
+        if (!is_array($f) || ($f['cat'] ?? '') === 'elec') continue;
         $t = trim(mb_substr((string)($f['term'] ?? ''), 0, 60));
-        $c = in_array(($f['cat'] ?? ''), ['drug', 'elec'], true) ? $f['cat'] : 'food';
+        $c = ($f['cat'] ?? '') === 'drug' ? 'drug' : 'food';
         $k = $c . '|' . mb_strtolower($t);
         if ($t === '' || isset($seen[$k])) continue;
         $seen[$k] = 1; $favs[] = ['term' => $t, 'cat' => $c];

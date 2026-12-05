@@ -1,7 +1,7 @@
 {
- "version": "2026-11-30 10:10",
+ "version": "2026-12-05 13:00",
  "files": {
-  "index.html": "f61cd4b4c9a6541976cf37e18e317fc00fd5c230f480e110efb0b1712276c17e",
+  "index.html": "e0285b05939ace77d36aa0ec8116357b18ba91a8645f0b5e5f5df9f3a9389c09",
   "sw.js": "ecf367bad74b433a5c0311f210b48f4224f2d593294a73035caffc1ff9b9b66a",
   "manifest.webmanifest": "616fd2e9b316da7bdf52a8f1b9cefc5a20075c32ba8f0cad32d1923dc0f88fae",
   "icon-192.png": "c80bc12c89479d13d8e9bf4b0096d7b9b8ad5c3634cd16949da1a52dba84f086",
@@ -9,19 +9,19 @@
   "icon-maskable-512.png": "e8f163f5df8dd5c22a5f28499b97e2d4135833bf30eeaa2bee595a4f84f04116",
   "apple-touch-icon.png": "082560e97aec3c43b174342d1581d4e56435d7dc749b44fcc2d06532725ca506",
   "admin/index.html": "9ee6b61fdb592ae725d13cffa9c013b3da89ec5dc9ace2693fcdf14b4e695d2f",
-  "api/_lib.php": "df42263d069bd0d8f9ca0e5d4b0af9dfb1fe4944038167ca013ffc2ec5c5047c",
+  "api/_lib.php": "220e1aeac7f06578e4aee217054bf95f44abe828a907140cae46f7d89214e3b2",
   "api/auth.php": "6941b469a6b6479d88ccfa6987bd6f6ca74a59fe4791cd49848cc55816b703d9",
   "api/admin.php": "34a6c086ea06e2c0810cf107bc20b838257326ce0a6f24ac2fd29561492d3001",
   "api/contact.php": "cbac057d1a312fcad0487f5feff23d51c85b2ee3b48ad06bc063ce147c227f4b",
   "api/list.php": "25c7d4f1b6fd1a159abba78450bd3b53bf4eb568e2efcd97c0796354c0dd5a86",
-  "cron/auto.php": "aa625a174b193b667204be29b8b241eb6ec1f131ba093f3cc1d71560777db6b9",
+  "cron/auto.php": "0bd929ca8de8ac66190d4022128360aa4e2639a0a36c03cc3f99910ea30d370b",
   "cron/fetch_akce.php": "153038b797eb9f5fdfb3c435c175b192e23a7e856fe900d9e59f36a0b7bf7515",
   "cron/fetch_drug.php": "1b8707ea88228f048cbe429f1a932039821dd3803df87eb5964ef2eb4f411a0b",
-  "cron/fetch_stores.php": "e832b807f046e9594a6e9555431ba2e5de1fd310a0de957633077d86afc95d6f",
-  "api/watch.php": "0149971792e9b1bdc7a1aafb5ba4bbf93fac3cbeec5996707b4a0ad3fabc5e1b",
-  "cron/digest.php": "b868fbdb0f80b5b8a687fc3f7a79cdb04859acd69e8d29578730b2ac5c5bdb35",
-  "cron/probe_elektro.php": "895331d91f8ae4a30e77d20624ba1f5278b53ad13e4dd835a13844fe8109b2d0",
-  "cron/fetch_elektro.php": "a6bb6db120c9813a2024e1b61a27431eed0624660dc3a1c0d5f090b8ff7c45c0",
-  "api/img.php": "ab6bc10655dac4ebf073b81d09e15895f6bc7e0e8fb7822934300bae6a3b98b4"
+  "cron/fetch_stores.php": "13a985e6dd1bff999f02e11547b0bda25a6263c86d5f6a47e382508d6a2a5982",
+  "api/watch.php": "b06dbab79f641ea3a4aba2b00ca8d509d7b5d2ac7534045c95b3150860e4ffc2",
+  "cron/digest.php": "105c4d069b18d3efe8d0c3d4ab48430d6ceb496926bb535ebf2574fefbc7f566",
+  "cron/probe_elektro.php": "58c2b2ddcf778e8714bcfcbbee3b41a9fb40c3e39fec132545d15774ca989866",
+  "cron/fetch_elektro.php": "58c2b2ddcf778e8714bcfcbbee3b41a9fb40c3e39fec132545d15774ca989866",
+  "api/img.php": "58c2b2ddcf778e8714bcfcbbee3b41a9fb40c3e39fec132545d15774ca989866"
  }
 }

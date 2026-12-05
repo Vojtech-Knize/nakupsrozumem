@@ -361,7 +361,6 @@ details.more summary{cursor:pointer;font-weight:800;min-height:3rem;display:flex
   <div class="cattabs" role="tablist" aria-label="Druh obchodů">
     <button type="button" role="tab" data-act="cat" data-v="food" aria-selected="true" aria-pressed="true">Řetězce potraviny</button>
     <button type="button" role="tab" data-act="cat" data-v="drug" aria-selected="false" aria-pressed="false">Řetězce drogerie</button>
-    <button type="button" role="tab" data-act="cat" data-v="elec" aria-selected="false" aria-pressed="false">Řetězce elektro</button>
   </div>
 
   <p class="demo" id="datanote" role="status">Načítám aktuální akce…</p>
@@ -403,7 +402,7 @@ details.more summary{cursor:pointer;font-weight:800;min-height:3rem;display:flex
     </div>
   </div>
 
-  <footer>Akce: veřejné letáky a akční nabídky řetězců (potraviny, drogerie Rossmann a Teta, elektro Datart a Planeo), aktualizace jednou denně. Pozice prodejen: © přispěvatelé OpenStreetMap (ODbL). Ceny a dostupnost vždy ověřte v obchodě. <button type="button" class="linkbtn" data-act="contact">Napište nám</button></footer>
+  <footer>Akce: veřejné letáky a akční nabídky řetězců (potraviny, drogerie Rossmann a Teta), aktualizace jednou denně. Pozice prodejen: © přispěvatelé OpenStreetMap (ODbL). Ceny a dostupnost vždy ověřte v obchodě. <button type="button" class="linkbtn" data-act="contact">Napište nám</button></footer>
 </div>
 
 <dialog id="contactdlg" class="contactdlg" aria-labelledby="h-contact">
@@ -555,7 +554,7 @@ h2 .n{background:var(--go);color:var(--on-go)}
 .cattabs{display:flex;gap:.4rem;margin:.6rem 0 .2rem;border-bottom:3px solid rgba(0,0,0,.08)}
 .cattabs button{flex:1;font:inherit;font-weight:800;font-size:1.05rem;padding:.75rem .5rem;border:2px solid transparent;border-bottom:0;border-radius:14px 14px 0 0;background:var(--line);color:var(--muted);cursor:pointer;min-height:48px}
 .cattabs button[aria-selected="true"]{background:var(--go);color:var(--on-go)}
-html[data-cat="drug"] [data-fmtrow],html[data-cat="drug"] .fmtrow,html[data-cat="elec"] [data-fmtrow],html[data-cat="elec"] .fmtrow{display:none}
+html[data-cat="drug"] [data-fmtrow],html[data-cat="drug"] .fmtrow{display:none}
 @media print{.cattabs{display:none}}
 
 .contactdlg{border:2px solid var(--ink);border-radius:16px;padding:1rem 1.1rem;max-width:min(32rem,92vw);width:100%;background:var(--card);color:var(--ink)}
@@ -589,9 +588,8 @@ const MODES = {
   car: {label:'Autem', radius:30000, speed:28,  wait:3, rate:8, verb:'jízda autem'}
 };
 const THRESH = 15; // o kolik Kč smí být menší počet obchodů dražší, aby byl pořád doporučen
-const CHAIN_NAME = {kaufland:'Kaufland', penny:'Penny', lidl:'Lidl', billa:'Billa', globus:'Globus', albert:'Albert', norma:'Norma', coop:'Coop', terno:'Terno', dm:'dm', rossmann:'Rossmann', teta:'Teta', datart:'Datart', planeo:'Planeo'};
+const CHAIN_NAME = {kaufland:'Kaufland', penny:'Penny', lidl:'Lidl', billa:'Billa', globus:'Globus', albert:'Albert', norma:'Norma', coop:'Coop', terno:'Terno', dm:'dm', rossmann:'Rossmann', teta:'Teta'};
 const DRUG_CHAINS = ['dm','rossmann','teta'];
-const ELEC_CHAINS = ['datart','planeo'];
 const FOOD_CHAINS = ['kaufland','penny','lidl','billa','globus','albert','norma','coop','terno'];
 
 const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
@@ -645,7 +643,7 @@ function relTier(it, tk){
     const idx = tw.findIndex(w => isForm(w, t));
     let r;
     if (idx >= 0) r = (idx > 0 && MODS.has(tw[idx-1]) && !tk.includes(tw[idx-1])) ? 2 : 1;
-    else if (fw.some(x => isForm(x, t))) r = 1;   // druh zboží v podtitulku (Planeo: „Pračky · kupon …“)
+    else if (fw.some(x => isForm(x, t))) r = 1;   // druh zboží v podtitulku
     else if (fw.some(x => x.startsWith(t))) r = 3;
     else return 0;
     if (r > tier) tier = r;
@@ -829,13 +827,12 @@ function plan(lines, stores, mode, max, fmt){
 }
 
 /* ---- druh zboží (potraviny / drogerie / ostatní) ---- */
-const GROUP_NAME = {potraviny:'Potraviny', drogerie:'Drogerie', ostatni:'Ostatní', elektro:'Elektro'};
+const GROUP_NAME = {potraviny:'Potraviny', drogerie:'Drogerie', ostatni:'Ostatní'};
 const RE_DROG = /telov|sprch|sampon|kondicion|pletov|zubni|ustni|deodor|mydl|praci |prani |avivaz|cistic|saponat|toaletni papir|kapesnik|ubrousk|plenk|vlozk|holic|parfem|vlasov|odlicovac|make-?up|rtenk|krem na|gel na|do mycky|dezinfek|odstranovac|pro vlasy|na vlasy|sampon/;
 const RE_OSTATNI = /lego|hracka|hracky|puzzle|panenk|hrnec|panev|vysavac|mixer|konvice|baterie|zarovk|svicka|dekorac|ponozk|obleceni|bunda|boty|naradi|vrtack|pro psy|pro kocky|kocici|krmivo|granule|kapsicky pro|\bdog\b|\bcat\b/;
 function itemGroup(it){
   if (it._g) return it._g;
   if (DRUG_CHAINS.includes(it.chain)) return (it._g = 'drogerie');
-  if (ELEC_CHAINS.includes(it.chain)) return (it._g = 'elektro');
   const c = norm(it.category||''), t = norm(it.title||'');
   let g = null;
   if (it.chain === 'billa') g = /^(drogerie|pece o dite|domacnost)/.test(c) ? 'drogerie' : /^mazlicci/.test(c) ? 'ostatni' : (c ? 'potraviny' : null);
@@ -880,7 +877,7 @@ const dateCs = iso => { if(!iso) return ''; const [y,m,d] = iso.split('-'); retu
 const state = {
   basket: [],            // [{term, qty}]
   home: null,            // {lat, lon, label}
-  sug:new Set(), cat:'food', mode:'car', rad:{foot:3000,bus:6000,car:30000}, chain:null, chs:{food:[],drug:[],elec:[]}, sort:'price', max:2, cards:false, fmt:'all', sel:null, q:'', size:'m',
+  sug:new Set(), cat:'food', mode:'car', rad:{foot:3000,bus:6000,car:30000}, chain:null, chs:{food:[],drug:[]}, sort:'price', max:2, cards:false, fmt:'all', sel:null, q:'', size:'m',
   done:new Set(), copied:null, copyText:'',
   favs:[], digest:false, top:false, tomb:{}, doneMap:{}, cfgT:0, pick:null,   // favs = hlídané věci [{term,cat}]; podklady pro společný seznam
   last:null, lastT:0, lastOpen:false, lastOff:new Set()   // poslední nákup
@@ -899,7 +896,14 @@ function load(){
   } catch(e){}
   // starší uložené položky nemají časové razítko: dostanou "velmi staré", aby je každá skutečná změna přebila
   state.basket.forEach((b,i) => { if (!b.t) b.t = 1; if (!b.o) b.o = i + 1; });
+  dropGone();
   state.done = new Set(Object.keys(state.doneMap).filter(k => state.doneMap[k].v));
+}
+function dropGone(){
+  if (state.cat !== 'drug') state.cat = 'food';
+  state.basket = state.basket.filter(b => !gone(b));
+  state.favs = state.favs.filter(f => !gone(f));
+  if (state.last) { const l = state.last.items.filter(x => !gone(x)); state.last = l.length ? Object.assign({}, state.last, {items:l}) : null; }
 }
 function resetLocal(){
   try { localStorage.removeItem('nsr1'); } catch(e){}
@@ -918,14 +922,15 @@ function applyRad(){
     sel.value = String(v);
   });
 }
-const catKey = c => c === 'drug' || c === 'elec' ? c : 'food';   // druh obchodů: potraviny / drogerie / elektro
+const catKey = c => c === 'drug' ? c : 'food';   // druh obchodů: potraviny / drogerie
+const gone = x => !!x && x.cat === 'elec';       // karta Elektro byla zrušena, dříve uložené položky se zahodí
 const bcat = b => catKey(b.cat);
-const bk = (term, cat) => ({drug:'d~', elec:'e~'}[cat] || '') + norm(term);
-const catData = () => state.cat === 'drug' ? DATA_DRUG : state.cat === 'elec' ? DATA_ELEK : DATA;
-const CAT_HINT = {food:'mléko', drug:'zubní pasta', elec:'pračka'};
-const CAT_PLACEHOLDER = {food:'Např. mléko, jogurt, pračka', drug:'Např. zubní pasta, prášek, šampon', elec:'Např. pračka, televize, vysavač'};
+const bk = (term, cat) => (cat === 'drug' ? 'd~' : '') + norm(term);
+const catData = () => state.cat === 'drug' ? DATA_DRUG : DATA;
+const CAT_HINT = {food:'mléko', drug:'zubní pasta'};
+const CAT_PLACEHOLDER = {food:'Např. mléko, jogurt, máslo', drug:'Např. zubní pasta, prášek, šampon'};
 const catBasket = () => state.basket.filter(b => bcat(b) === state.cat);
-const catChains = () => state.cat === 'drug' ? DRUG_CHAINS : state.cat === 'elec' ? ELEC_CHAINS : FOOD_CHAINS;
+const catChains = () => state.cat === 'drug' ? DRUG_CHAINS : FOOD_CHAINS;
 const catFmt = () => state.cat === 'food' ? state.fmt : 'all';
 const touchCfg = () => { state.cfgT = Date.now(); };
 
@@ -977,8 +982,7 @@ function linesFor(){
 }
 
 /* ---- náhled produktu (obrázek z webu řetězce; když se nenačte, zmizí) ---- */
-const imgSrc = u => /^https:\/\/image\.datart\.cz\/foto\//.test(u) ? 'api/img.php?u=' + encodeURIComponent(u) : u;
-const thumb = it => it && it.img ? `<img class="th" src="${esc(imgSrc(it.img))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+const thumb = it => it && it.img ? `<img class="th" src="${esc(it.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
 
 /* ---- ozdoby ---- */
 function burstSvg(){
@@ -1082,7 +1086,7 @@ function renderChainFilter(){
   const chains = Object.keys(cnt).sort((a,b) => (CHAIN_NAME[a]||a).localeCompare(CHAIN_NAME[b]||b, 'cs'));
   state.chs[state.cat] = (state.chs[state.cat] || []).filter(c => cnt[c]);
   const sel = new Set(state.chs[state.cat]);
-  const dmNote = state.cat === 'drug' ? '<p class="help" style="margin:.4rem 0 0">dm drogerie nemá akční ceny (používá dlouhodobě nízké ceny), proto u ní akce nehledáme. Prodejnu dm najdete jen v seznamu obchodů.</p>' : state.cat === 'elec' ? '<p class="help" style="margin:.4rem 0 0">U Planea platí uvedená cena po zadání kuponu (kód je u zboží). Akční elektro bývá skladem jen na e-shopu, proto si před cestou ověřte dostupnost v prodejně.</p>' : '';
+  const dmNote = state.cat === 'drug' ? '<p class="help" style="margin:.4rem 0 0">dm drogerie nemá akční ceny (používá dlouhodobě nízké ceny), proto u ní akce nehledáme. Prodejnu dm najdete jen v seznamu obchodů.</p>' : '';
   if (chains.length < 2) { el.innerHTML = dmNote; return; }
   const chip = (v, label, on) => `<button type="button" data-act="chain" data-v="${v}" aria-pressed="${on}">${esc(label)}</button>`;
   el.innerHTML = `<div class="cfrow" role="group" aria-label="Vyberte obchody, ve kterých chcete nakupovat">${chip('', 'Všechny', !sel.size)}${chains.map(c => chip(c, CHAIN_NAME[c] || c, sel.has(c))).join('')}</div><p class="help" style="margin:.3rem 0 0">${sel.size ? 'Hledáme i plánujeme trasu jen v: ' + esc([...sel].map(c => CHAIN_NAME[c] || c).join(', ')) + '. Klepnutím můžete přidat další.' : 'Klepnutím vyberte jen některé obchody (můžete i více).'}</p>${dmNote}`;
@@ -1178,7 +1182,7 @@ function updateControls(){
   if (!DATA.updated) { n.textContent = 'Načítám aktuální akce…'; return; }
   const cnt = activeItems().length;
   const ch = Object.entries(DD.sources||{}).filter(([k,v]) => v.ok).map(([k]) => CHAIN_NAME[k]||k).join(', ');
-  n.textContent = cnt ? `Aktuální akce: ${cnt} nabídek z řetězců ${ch}. Data z ${new Date(DD.updated || DATA.updated).toLocaleDateString('cs-CZ')}.` : (state.cat !== 'food' && !DD.updated ? 'Akce ' + (state.cat === 'elec' ? 'elektra' : 'drogerií') + ' se teprve připravují, zkuste to později.' : 'Aktuální akce se zatím nepodařilo načíst.');
+  n.textContent = cnt ? `Aktuální akce: ${cnt} nabídek z řetězců ${ch}. Data z ${new Date(DD.updated || DATA.updated).toLocaleDateString('cs-CZ')}.` : (state.cat !== 'food' && !DD.updated ? 'Akce drogerií se teprve připravují, zkuste to později.' : 'Aktuální akce se zatím nepodařilo načíst.');
 }
 
 /* ---- mapa ---- */
@@ -1457,7 +1461,7 @@ async function pullWatch(){
   if (!AUTH.user) return;
   try {
     const r = await watchApi('get');
-    if (r.exists) { state.favs = r.favs || []; state.digest = !!r.digest; save(); renderFavs(); }
+    if (r.exists) { state.favs = (r.favs || []).filter(f => !gone(f)); state.digest = !!r.digest; save(); renderFavs(); }
     else if (state.favs.length || state.digest) await pushWatch();
   } catch(e){}
   try { fetch('cron/digest.php', {cache:'no-store'}).catch(()=>{}); } catch(e){}   // server sám rozešle týdenní e-maily, když je čas
@@ -1474,8 +1478,8 @@ function toDoc(){
 }
 function applyDoc(remote){
   const doc = mergeDocs(toDoc(), remote);
-  const live = Object.keys(doc.items).filter(k => !doc.items[k].del).sort((x, y) => (doc.items[x].o - doc.items[y].o) || (x < y ? -1 : 1));
-  state.basket = live.map(k => { const v = doc.items[k], b = {term:v.term, qty:v.qty, t:v.t, o:v.o}; if (v.grp) b.grp = v.grp; if (v.cat === 'drug' || k.startsWith('d~')) b.cat = 'drug'; else if (v.cat === 'elec' || k.startsWith('e~')) b.cat = 'elec'; return b; });
+  const live = Object.keys(doc.items).filter(k => !doc.items[k].del && !k.startsWith('e~') && !gone(doc.items[k])).sort((x, y) => (doc.items[x].o - doc.items[y].o) || (x < y ? -1 : 1));
+  state.basket = live.map(k => { const v = doc.items[k], b = {term:v.term, qty:v.qty, t:v.t, o:v.o}; if (v.grp) b.grp = v.grp; if (v.cat === 'drug' || k.startsWith('d~')) b.cat = 'drug'; return b; });
   state.tomb = {}; Object.keys(doc.items).forEach(k => { if (doc.items[k].del) state.tomb[k] = doc.items[k].t; });
   state.doneMap = doc.done || {};
   state.done = new Set(Object.keys(state.doneMap).filter(k => state.doneMap[k].v));
@@ -1483,7 +1487,7 @@ function applyDoc(remote){
     const v = doc.cfg.v; state.cfgT = doc.cfg.t || 0;
     state.home = v.home || null; state.mode = v.mode || 'car'; state.rad = Object.assign({foot:3000,bus:6000,car:30000}, v.rad || {}); state.max = v.max || 2; state.cards = !!v.cards; state.fmt = v.fmt || 'all'; state.pick = v.pick || null;
   }
-  if (doc.last) { state.lastT = doc.last.t || 0; state.last = doc.last.v && doc.last.v.items && doc.last.v.items.length ? doc.last.v : null; }
+  if (doc.last) { state.lastT = doc.last.t || 0; state.last = doc.last.v && doc.last.v.items && doc.last.v.items.length ? doc.last.v : null; dropGone(); }
   state.sel = state.pick;
 }
 function markDirty(){
@@ -1623,7 +1627,7 @@ async function logout(){
   resetLocal(); try { localStorage.removeItem('nsr_uid'); localStorage.removeItem('nsr_user'); sessionStorage.removeItem('nsr_alive'); } catch(e){}
   showLanding();
 }
-let dataLoaded = false, DATA_DRUG = {items:[], updated:null, sources:{}}, DATA_ELEK = {items:[], updated:null, sources:{}};
+let dataLoaded = false, DATA_DRUG = {items:[], updated:null, sources:{}};
 async function loadData(){
   if (dataLoaded) return; dataLoaded = true;
   const get1 = u => fetch(u + '?v=' + Date.now()).then(r => r.ok ? r.json() : Promise.reject(r.status));
@@ -1631,7 +1635,6 @@ async function loadData(){
   try { DATA = await get('data.json'); } catch(e){ DATA = {items:[], updated:null, sources:{}}; $('#datanote').textContent = 'Akce se zatím nepodařilo načíst. Data se stahují jednou denně.'; dataLoaded = false; }
   try { STORES_ALL = (await get('stores.json')).stores || []; } catch(e){ STORES_ALL = []; }
   try { DATA_DRUG = await get('data_drug.json'); } catch(e){ DATA_DRUG = {items:[], updated:null, sources:{}}; }
-  try { DATA_ELEK = await get('data_elektro.json'); } catch(e){ DATA_ELEK = {items:[], updated:null, sources:{}}; }
   renderAll();
   try { fetch('cron/auto.php', {cache:'no-store'}).catch(()=>{}); } catch(e){}   // server si sám obnoví data, když jsou stará
 }
