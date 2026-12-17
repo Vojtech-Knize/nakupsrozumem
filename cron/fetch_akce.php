@@ -703,7 +703,11 @@ function parse_norma_text(string $text): array {
     // spojený text s ukazateli řádků, aby šlo najít jednotku i přes zalomení
     $joined = ''; $starts = [];
     foreach ($lines as $i => $l) { $starts[$i] = strlen($joined); $joined .= $l . "\n"; }
-    $re = '/•\s*(\d+(?:,\d+)?)\s*(g|kg|ml|l)\b[^\n(]*\n?[^(\n]*\(\s*(100\s?g|1\s?kg|1\s?l|100\s?ml)\s*\n?\s*(\d+(?:\s?\d{3})*,\d{2})\s*\)/u';
+    // Tečka "•" před gramáží v letáku být nemusí. Gramáž za "x" nebo "/" (vícebalení, dvě varianty) se nebere.
+    // Cena za jednotku může být i bez haléřů "(1 l 257)" nebo dvojitá "(100 g 14,95/24,92)" (bere se první).
+    $re = '/(?<![\d,.\/])(?<![x×\/]\s)(\d+(?:,\d+)?)\s*(g|kg|ml|l)\b[^\n(]*\n?[^(\n]*\(\s*(100\s?g|1\s?kg|1\s?l|100\s?ml)\s*\n?\s*(\d+(?:\s?\d{3})*(?:,(?:\d{2}|-|–))?)\s*(?:\/[^)\n]*)?\)/u';
+    // řádek s gramáží a cenou za jednotku patří předchozímu zboží, název za ním nepokračuje
+    $unitLine = '/\(\s*(?:100\s?g|1\s?kg|1\s?l|100\s?ml)\b|\d\s*(?:g|kg|ml|l)\s*$/u';
     $priceLines = [];
     foreach ($lines as $i => $l) if (preg_match('/^(\d{1,4}),(\d{2})$/', $l, $pm)) $priceLines[$i] = (float) ($pm[1] . '.' . $pm[2]);
     $out = [];
@@ -714,9 +718,12 @@ function parse_norma_text(string $text): array {
         $name = [];
         for ($j = $li - 1; $j >= 0 && count($name) < 4; $j--) {
             $l = $lines[$j];
-            if ($junk($l) || strpos($l, '•') === 0) break;
+            if ($junk($l) || strpos($l, '•') === 0 || preg_match($unitLine, $l)) break;
             array_unshift($name, $l);
         }
+        // název může stát na stejném řádku před gramáží
+        $head = trim(substr($joined, $starts[$li], $off - $starts[$li]), " \n•");
+        if (preg_match('/\p{L}{3}/u', $head) && !preg_match('/[x×\/]$/u', $head)) $name[] = $head;
         $title = trim(preg_replace('/\s+/u', ' ', implode(' ', $name)));
         if (!preg_match('/\p{L}{3}/u', $title)) continue;
         $wv = (float) str_replace(',', '.', $m[1][0]); $wu = $m[2][0];
@@ -726,7 +733,7 @@ function parse_norma_text(string $text): array {
         $uAmt = in_array($uTok, ['1kg', '1l']) ? 1000 : (float) preg_replace('/\D/', '', $uTok);
         $uCls = in_array($uTok, ['1kg', '100g']) ? 'g' : 'ml';
         if ($wCls !== $uCls) continue;
-        $per = (float) str_replace(',', '.', str_replace(' ', '', $m[4][0]));
+        $per = (float) str_replace([' ', ','], ['', '.'], $m[4][0]);
         $est = $per * $wBase / $uAmt;
         $tol = 0.005 * $wBase / $uAmt + 0.03;
         $price = null; $bestD = PHP_INT_MAX;

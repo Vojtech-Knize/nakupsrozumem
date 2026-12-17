@@ -1,5 +1,5 @@
 {
- "version": "2026-12-05 13:00",
+ "version": "2026-12-17 18:51",
  "files": {
   "index.html": "e0285b05939ace77d36aa0ec8116357b18ba91a8645f0b5e5f5df9f3a9389c09",
   "sw.js": "ecf367bad74b433a5c0311f210b48f4224f2d593294a73035caffc1ff9b9b66a",
@@ -15,7 +15,7 @@
   "api/contact.php": "cbac057d1a312fcad0487f5feff23d51c85b2ee3b48ad06bc063ce147c227f4b",
   "api/list.php": "25c7d4f1b6fd1a159abba78450bd3b53bf4eb568e2efcd97c0796354c0dd5a86",
   "cron/auto.php": "0bd929ca8de8ac66190d4022128360aa4e2639a0a36c03cc3f99910ea30d370b",
-  "cron/fetch_akce.php": "153038b797eb9f5fdfb3c435c175b192e23a7e856fe900d9e59f36a0b7bf7515",
+  "cron/fetch_akce.php": "ab663c00279139d38e5a64db62684ad0b9d684c9ceda8a5717c7a2abd80f27d6",
   "cron/fetch_drug.php": "1b8707ea88228f048cbe429f1a932039821dd3803df87eb5964ef2eb4f411a0b",
   "cron/fetch_stores.php": "13a985e6dd1bff999f02e11547b0bda25a6263c86d5f6a47e382508d6a2a5982",
   "api/watch.php": "b06dbab79f641ea3a4aba2b00ca8d509d7b5d2ac7534045c95b3150860e4ffc2",
